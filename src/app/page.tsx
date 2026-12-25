@@ -20,7 +20,6 @@ export default function Home() {
         <ProjectsSection />
       </div>
       <SkillsSection />
-      <SkillsSection />
       <ExperienceSection />
       <EducationSection />
       <AboutSection />
