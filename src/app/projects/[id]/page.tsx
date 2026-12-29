@@ -1,252 +1,228 @@
-"use client";
-
-import { useParams } from "next/navigation";
+import { ViewTransition, type ReactNode } from "react";
+import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
-import { motion } from "motion/react";
-import { ArrowLeft, ExternalLink, Calendar, Tag } from "lucide-react";
+import { notFound } from "next/navigation";
+import { ArrowRight } from "lucide-react";
+import CaseNav from "@/components/CaseNav";
+import Closeup from "@/components/Closeup";
+import PinUnderFooter from "@/components/PinUnderFooter";
 import { getProjectById, projects } from "@/data/projectsData";
-import Navigation from "@/components/Navigation";
-import Footer from "@/components/Footer";
-import GallerySlider from "@/components/GallerySlider";
 
-export default function ProjectDetailPage() {
-  const params = useParams();
-  const project = getProjectById(params.id as string);
+type Props = { params: Promise<{ id: string }> };
 
-  if (!project) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <h1 className="text-4xl font-heading font-bold mb-4">
-            Project Not Found
-          </h1>
-          <Link
-            href="/#work"
-            className="text-muted-foreground hover:text-foreground transition-colors"
-          >
-            ← Back to projects
-          </Link>
-        </div>
-      </div>
-    );
-  }
+export const dynamicParams = false;
 
-  const otherProjects = projects.filter((p) => p.id !== project.id).slice(0, 2);
+export function generateStaticParams() {
+  return projects.map(({ id }) => ({ id }));
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const project = getProjectById((await params).id);
+  return { title: project?.title, description: project?.description };
+}
+
+export default async function ProjectPage({ params }: Props) {
+  const project = getProjectById((await params).id);
+  if (!project) notFound();
+
+  const next = projects[(projects.indexOf(project) + 1) % projects.length];
+  const facts = [
+    ["Role", project.role],
+    ["Duration", project.duration],
+    ["Type", `${project.category}, ${project.year}`],
+    ["Built with", project.tags.join(", ")],
+  ].filter(([, value]) => value);
+  const sections = [
+    { id: "overview", title: "Overview" },
+    { id: "closer-look", title: "Interface" },
+    { id: "features", title: "Key features" },
+    { id: "challenges", title: "Challenges" },
+    { id: "screens", title: "More screens" },
+  ].filter(({ id }) => id !== "challenges" || project.challenges);
 
   return (
-    <div className="min-h-screen bg-background">
-      <Navigation />
+    <PinUnderFooter>
+      <article className="pt-16">
+        <ViewTransition name={`project-${project.id}`} share="morph">
+          <header className="page-x relative isolate flex min-h-[calc(82svh-4rem)] flex-col justify-end gap-8 overflow-hidden py-6 text-black md:py-10">
+            <Image
+              src={project.gradient}
+              alt=""
+              fill
+              preload
+              sizes="100vw"
+              className="drift -z-10 object-cover"
+            />
+            <div aria-hidden="true" className="grain absolute inset-0 -z-10" />
 
-      {/* Hero Section */}
-      <section className="relative pt-32 pb-20 md:pt-40 md:pb-32 overflow-hidden">
-        {/* Background gradient */}
-        <div className="absolute inset-0 pointer-events-none">
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                "radial-gradient(ellipse 80% 50% at 50% 0%, rgba(99, 102, 241, 0.08), transparent)",
-            }}
-          />
-        </div>
-
-        <div className="max-w-[1600px] mx-auto px-6 md:px-12">
-          {/* Back link */}
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.5 }}
-            className="mb-8 md:mb-12"
-          >
-            <Link
-              href="/#work"
-              className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              <span>Back to projects</span>
-            </Link>
-          </motion.div>
-
-          {/* Project header */}
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.1 }}
-            className="mb-8 md:mb-12"
-          >
-            <div className="flex flex-wrap items-center gap-4 mb-6 text-sm text-muted-foreground">
-              <span className="inline-flex items-center gap-1.5">
-                <Calendar className="w-4 h-4" />
-                {project.year}
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <Tag className="w-4 h-4" />
-                {project.category}
-              </span>
-              {project.role && <span>{project.role}</span>}
-              {project.duration && <span>{project.duration}</span>}
-            </div>
-
-            <h1 className="text-5xl md:text-7xl lg:text-8xl font-heading font-bold tracking-tight mb-6">
+            <h1 className="-ml-[0.05em] text-[clamp(3.25rem,9.4vw,12rem)] leading-[0.95] font-semibold tracking-tight text-balance">
               {project.title}
             </h1>
-
-            <p className="text-xl md:text-2xl text-muted-foreground max-w-3xl">
-              {project.description}
-            </p>
-          </motion.div>
-
-          {/* Action buttons */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            className="flex flex-wrap gap-4"
-          >
-            {project.liveUrl && (
+            <div className="flex flex-wrap gap-2">
+              {project.liveUrl && (
+                <a
+                  href={project.liveUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="rounded-full border border-black bg-black px-5 py-3 font-medium text-white transition-opacity hover:opacity-80"
+                >
+                  Open live site
+                </a>
+              )}
               <a
-                href={project.liveUrl}
+                href={project.link}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-6 py-3 bg-foreground text-background rounded-full font-medium hover:opacity-90 transition-opacity"
+                className="rounded-full border border-black px-5 py-3 font-medium transition-colors hover:bg-black hover:text-white"
               >
-                <ExternalLink className="w-4 h-4" />
-                View Live
+                Source code
               </a>
-            )}
-            <a
-              href={project.link}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-6 py-3 border border-foreground/20 rounded-full font-medium hover:bg-foreground/5 transition-colors"
-            >
-              {/* <Github className="w-4 h-4" /> */}
-              Source Code
-            </a>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* Content Section */}
-      <section className="pb-20 md:pb-32">
-        <div className="max-w-[1600px] mx-auto px-6 md:px-12">
-          <div className="grid lg:grid-cols-3 gap-12 lg:gap-20">
-            {/* Main content */}
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6 }}
-              className="lg:col-span-2 space-y-12"
-            >
-              {/* Overview */}
-              <div>
-                <h2 className="text-2xl md:text-3xl font-heading font-bold mb-6">
-                  Overview
-                </h2>
-                <div className="prose prose-lg max-w-none text-muted-foreground">
-                  <p className="whitespace-pre-line">
-                    {project.longDescription || project.description}
-                  </p>
-                </div>
-              </div>
-
-              {/* Features */}
-              {project.features && project.features.length > 0 && (
-                <div>
-                  <h2 className="text-2xl md:text-3xl font-heading font-bold mb-6">
-                    Key Features
-                  </h2>
-                  <ul className="space-y-4">
-                    {project.features.map((feature, i) => (
-                      <motion.li
-                        key={i}
-                        initial={{ opacity: 0, x: -20 }}
-                        whileInView={{ opacity: 1, x: 0 }}
-                        viewport={{ once: true }}
-                        transition={{ duration: 0.4, delay: i * 0.1 }}
-                        className="flex items-start gap-3"
-                      >
-                        <span className="w-1.5 h-1.5 rounded-full bg-foreground mt-2.5 shrink-0" />
-                        <span>{feature}</span>
-                      </motion.li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-            </motion.div>
-
-            {/* Sidebar */}
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6, delay: 0.2 }}
-              className="space-y-8"
-            >
-              {/* Tech stack */}
-              <div>
-                <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wider mb-4">
-                  Tech Stack
-                </h3>
-                <div className="flex flex-wrap gap-2">
-                  {project.tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="px-3 py-1.5 text-sm rounded-full bg-foreground/10 border border-foreground/20"
-                    >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              {/* Project info */}
-              <div className="space-y-4">
-                <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wider">
-                  Project Info
-                </h3>
-                <div className="space-y-3 text-sm">
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Year</span>
-                    <span>{project.year}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Category</span>
-                    <span>{project.category}</span>
-                  </div>
-                  {project.role && (
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">Role</span>
-                      <span>{project.role}</span>
-                    </div>
-                  )}
-                  {project.duration && (
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">Duration</span>
-                      <span>{project.duration}</span>
-                    </div>
-                  )}
-                </div>
-              </div>
-
-            </motion.div>
-          </div>
-
-          {/* Gallery */}
-          {project.images && project.images.length > 0 && (
-            <div className="mt-12">
-              <h2 className="text-2xl md:text-3xl font-heading font-bold mb-6">
-                Gallery
-              </h2>
-              <GallerySlider images={project.images} title={project.title} />
             </div>
-          )}
-        </div>
-      </section>
+          </header>
+        </ViewTransition>
 
-      {/* Footer */}
-      <Footer />
-    </div>
+        <div className="page-x pt-6 md:pt-8">
+          <dl className="grid grid-cols-2 gap-x-6 gap-y-5 lg:grid-cols-4">
+            {facts.map(([label, value]) => (
+              <div key={label}>
+                <dt className="text-muted-foreground">{label}</dt>
+                <dd className="mt-0.5 text-lg leading-snug">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+
+        <div className="page-x mt-20 md:mt-32 lg:grid lg:grid-cols-12 lg:gap-6">
+          <CaseNav sections={sections} />
+
+          <div className="space-y-24 md:space-y-40 lg:col-span-10">
+            <Section id="overview" title="Overview">
+              <p className="max-w-[58ch] text-xl leading-relaxed whitespace-pre-line md:text-2xl md:leading-relaxed">
+                {project.longDescription}
+              </p>
+            </Section>
+
+            <Section id="closer-look" title="Interface">
+              <Closeup
+                src={project.image}
+                alt={`Details of ${project.title}`}
+                details={project.details}
+              />
+            </Section>
+
+            <Section id="features" title="Key features">
+              <Rows items={project.features} />
+            </Section>
+
+            {project.challenges && (
+              <Section id="challenges" title="Challenges">
+                <Rows items={project.challenges} />
+              </Section>
+            )}
+
+            <Section id="screens" title="More screens">
+              <div className="grid items-end gap-x-6 gap-y-10 bg-muted p-5 sm:grid-cols-10 md:p-10">
+                <Screen
+                  {...project.screen}
+                  width={2160}
+                  height={1440}
+                  sizes="(width >= 40rem) 60vw, 100vw"
+                  className="sm:col-span-7"
+                />
+                <Screen
+                  src={project.phone}
+                  caption="Mobile view"
+                  width={780}
+                  height={1688}
+                  sizes="(width >= 40rem) 25vw, 60vw"
+                  className="w-3/5 sm:col-span-3 sm:w-full"
+                />
+              </div>
+            </Section>
+          </div>
+        </div>
+
+        <div className="page-x mt-24 md:mt-40">
+          <Link
+            href={`/projects/${next.id}`}
+            className="group block border-t border-foreground pt-6 pb-20 md:pt-8 md:pb-28"
+          >
+            <span className="block text-lg">Next project</span>
+            <span className="mt-6 flex items-center justify-between gap-6 text-[clamp(2.25rem,7vw,8rem)] leading-none font-semibold tracking-tight md:mt-10">
+              <span className="text-balance">{next.title}</span>
+              <ArrowRight
+                strokeWidth={1.75}
+                className="size-[0.9em] shrink-0 transition-transform duration-500 ease-out-expo group-hover:translate-x-[0.15em] group-focus-visible:translate-x-[0.15em]"
+              />
+            </span>
+          </Link>
+        </div>
+      </article>
+    </PinUnderFooter>
+  );
+}
+
+function Section({
+  id,
+  title,
+  children,
+}: {
+  id: string;
+  title: string;
+  children: ReactNode;
+}) {
+  return (
+    <section id={id} className="scroll-mt-24">
+      <h2 className="mb-8 text-3xl leading-none font-semibold tracking-tight md:mb-12 md:text-4xl">
+        {title}
+      </h2>
+      {children}
+    </section>
+  );
+}
+
+function Rows({ items }: { items: string[] }) {
+  return (
+    <ul className="border-b border-foreground">
+      {items.map((item) => (
+        <li
+          key={item}
+          className="border-t border-foreground py-4 text-xl leading-snug font-medium tracking-tight text-balance md:py-6 md:text-3xl"
+        >
+          {item}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Screen({
+  src,
+  caption,
+  width,
+  height,
+  sizes,
+  className,
+}: {
+  src: string;
+  caption: string;
+  width: number;
+  height: number;
+  sizes: string;
+  className: string;
+}) {
+  return (
+    <figure className={className}>
+      <Image
+        src={src}
+        alt=""
+        width={width}
+        height={height}
+        sizes={sizes}
+        className="h-auto w-full"
+      />
+      <figcaption className="mt-3 text-lg">{caption}</figcaption>
+    </figure>
   );
 }

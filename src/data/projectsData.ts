@@ -1,16 +1,29 @@
+import type { Detail } from "@/components/Closeup";
+
 export interface Project {
   id: string;
   title: string;
   description: string;
-  longDescription?: string;
+  longDescription: string;
   tags: string[];
   year: string;
   category: string;
+  /** Record cover, drawn by scripts/generate-covers.mjs. */
+  cover: string;
+  /** Colour of the empty top third of the cover, where the title sits. */
+  coverTone: "black" | "white";
+  /** The one colour of the project, always next to black. */
+  color: string;
+  /** Backdrop of the project page. CC0 photos from StockSnap, blurred. */
+  gradient: string;
   image: string;
-  images?: string[];
+  /** Points of interest in `image`. */
+  details: Detail[];
+  screen: { src: string; caption: string };
+  phone: string;
   link: string;
   liveUrl?: string;
-  features?: string[];
+  features: string[];
   challenges?: string[];
   role?: string;
   duration?: string;
@@ -21,32 +34,53 @@ export const projects: Project[] = [
     id: "huit-social-credits",
     title: "HUIT Social Credits",
     description:
-      "Student management system with face-recognition attendance, role-based access control (RBAC), activity approval workflows, and automated email notifications. PWA support for cross-platform mobile experience.",
-    longDescription: `This is my final year project at university. The system aims to streamline student activity management by automating attendance tracking through face recognition technology.
+      "A web application for managing community service activities and the credits students earn from them, with face-recognition attendance, approval workflows and automated email reminders.",
+    longDescription: `HUIT Social Credits is a bachelor's thesis in Information Technology at Ho Chi Minh City University of Industry and Trade, completed as a team project in which I worked as a full-stack developer. It is a web application for managing the community service activities students take part in and the credits they earn from them.
 
-Built with a modern tech stack including React for the frontend and Node.js with Express for the backend, the application provides a robust and scalable solution for managing student credits and activities.`,
+The system covers the full process, from creating and approving activities to recording attendance and reviewing credits. Attendance is taken through face recognition on a webcam, which replaces the manual roll call. The frontend is built with React, and the backend with Node.js, Express and PostgreSQL.`,
     tags: ["ReactJS", "Node.js", "Express", "PostgreSQL", "Prisma"],
     year: "2025",
-    category: "Final Year Project",
-    image:
-      "https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=1200&h=800&fit=crop",
-    images: [
-      "https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=1200&h=800&fit=crop",
-      "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=1200&h=800&fit=crop",
+    category: "Bachelor's Thesis",
+    cover: "/covers/huit-social-credits.svg",
+    coverTone: "black",
+    color: "var(--color-orange)",
+    gradient: "/gradients/huit.webp",
+    image: "/projects/huit-home.webp",
+    details: [
+      {
+        text: "Students can search activities by name, location or credit group.",
+        x: 30,
+        y: 58,
+        zoom: 1.7,
+      },
+      {
+        text: "Activities, attendance and feedback remain accessible from the header.",
+        x: 72,
+        y: 5,
+        zoom: 1.9,
+      },
+      {
+        text: "Featured activities, selected by the management board, appear below the search.",
+        x: 50,
+        y: 80,
+        zoom: 1.6,
+      },
     ],
+    screen: { src: "/projects/huit-login.webp", caption: "Sign-in page" },
+    phone: "/projects/huit-mobile.webp",
     link: "https://github.com/hdhq1504/huit-social-credits",
     liveUrl: "https://huit-social-credits.vercel.app",
     features: [
-      "Face recognition attendance system",
-      "Role-based access control (RBAC)",
-      "Activity approval workflows",
-      "Automated email notifications",
-      "PWA support for mobile",
+      "Attendance by face recognition",
+      "Approval workflow for activities",
+      "Role-based access for students, lecturers and administrators",
+      "Automated email reminders for students short of credits",
+      "Installable as a progressive web app",
     ],
     challenges: [
-      "Implementing accurate face recognition in various lighting conditions",
-      "Designing a scalable database schema for RBAC",
-      "Optimizing real-time notifications",
+      "Maintaining face recognition accuracy in varied lighting conditions",
+      "Designing a scalable database schema for role-based access",
+      "Optimizing the delivery of real-time notifications",
     ],
     role: "Full-stack Developer",
     duration: "6 months",
@@ -55,26 +89,51 @@ Built with a modern tech stack including React for the frontend and Node.js with
     id: "note-taking-app",
     title: "Note Taking App",
     description:
-      "Real-time collaborative document system with hierarchical data structure, authentication & authorization with role-based access control, full-text search, and soft-delete system.",
-    longDescription: `A modern note-taking application built with Next.js and Convex for real-time collaboration. Features a hierarchical structure similar to Notion, allowing users to organize their thoughts and documents efficiently.
+      "A collaborative workspace for writing and organizing documents, with real-time editing, nested pages, full-text search and role-based permissions.",
+    longDescription: `Note Taking App is a collaborative workspace for writing and organizing documents. Pages can be nested inside one another, in a structure similar to Notion's, so that related documents stay together.
 
-The application supports real-time collaboration, full-text search, and a sophisticated permission system.`,
+Several people can edit the same document in real time, while role-based permissions determine who has access. Documents can be found through full-text search, and deleted ones can be recovered. The application is built with Next.js and TypeScript, with Convex for data and Clerk for authentication.`,
     tags: ["Next.js", "TypeScript", "Convex", "Clerk"],
     year: "2026",
     category: "Personal Project",
-    image:
-      "https://images.unsplash.com/photo-1517842645767-c639042777db?w=1200&h=800&fit=crop",
-    images: [
-      "https://images.unsplash.com/photo-1517842645767-c639042777db?w=1200&h=800&fit=crop",
+    cover: "/covers/note-taking-app.svg",
+    coverTone: "white",
+    color: "var(--color-green)",
+    gradient: "/gradients/note-taking-app.webp",
+    image: "/projects/note-taking-app.webp",
+    details: [
+      {
+        text: "The heading states the purpose of the application, and a single button leads into it.",
+        x: 50,
+        y: 32,
+        zoom: 1.6,
+      },
+      {
+        text: "Users can switch between the light and dark themes from the corner.",
+        x: 97,
+        y: 5,
+        zoom: 2.8,
+      },
+      {
+        text: "The illustrations remain black and white in both themes.",
+        x: 48,
+        y: 75,
+        zoom: 1.7,
+      },
     ],
-    link: "https://github.com/hdhq1504/jotion-note-taking",
-    liveUrl: "https://jotion-clone.vercel.app",
+    screen: {
+      src: "/projects/note-taking-app-dark.webp",
+      caption: "Dark theme",
+    },
+    phone: "/projects/note-taking-app-mobile.webp",
+    link: "https://github.com/hdhq1504/note-taking",
+    liveUrl: "https://jotion-note-taking-eta.vercel.app",
     features: [
       "Real-time collaborative editing",
-      "Hierarchical document structure",
+      "Nested document structure",
       "Full-text search",
       "Role-based permissions",
-      "Soft-delete with recovery",
+      "Recovery of deleted documents",
     ],
     role: "Full-stack Developer",
     duration: "3 months",
@@ -83,26 +142,49 @@ The application supports real-time collaboration, full-text search, and a sophis
     id: "nextalk",
     title: "NexTalk",
     description:
-      "Collaborated with backend developer to build a real-time chat application with user authentication, real-time messaging, and message handling features.",
-    longDescription: `NexTalk is a real-time chat application built as a team project. I worked closely with a backend developer to create a seamless messaging experience.
+      "A real-time chat application with user authentication, live messaging, online status and message history, designed for both desktop and mobile.",
+    longDescription: `NexTalk is a real-time chat application that I designed and developed independently, from the user interface to the backend. The interface is built for both desktop and mobile.
 
-The application features WebSocket-based real-time messaging, user authentication, and a modern UI designed for both desktop and mobile.`,
+Messages are exchanged in real time over WebSocket. The application also provides user authentication, online status and message history.`,
     tags: ["ReactJS", "Node.js", "Express", "RESTful API"],
     year: "2026",
     category: "Personal Project",
-    image:
-      "https://images.unsplash.com/photo-1611746872915-64382b5c76da?w=1200&h=800&fit=crop",
-    images: [
-      "https://images.unsplash.com/photo-1611746872915-64382b5c76da?w=1200&h=800&fit=crop",
+    cover: "/covers/nextalk.svg",
+    coverTone: "black",
+    color: "var(--color-purple)",
+    gradient: "/gradients/nextalk.webp",
+    image: "/projects/nextalk.webp",
+    details: [
+      {
+        text: "Users sign in with an email address and a password.",
+        x: 25,
+        y: 46,
+        zoom: 2,
+      },
+      {
+        text: "The password can be revealed before it is submitted.",
+        x: 28,
+        y: 56,
+        zoom: 2.6,
+      },
+      {
+        text: "New users can reach the sign-up page from a link below the button.",
+        x: 25,
+        y: 71,
+        zoom: 2.4,
+      },
     ],
+    screen: { src: "/projects/nextalk-signup.webp", caption: "Sign-up page" },
+    phone: "/projects/nextalk-mobile.webp",
     link: "https://github.com/hdhq1504/nextalk",
+    liveUrl: "https://nextalk-frontend.vercel.app",
     features: [
-      "Real-time messaging via WebSocket",
-      "User authentication system",
-      "Online/offline status",
+      "Real-time messaging over WebSocket",
+      "User authentication",
+      "Online and offline status",
       "Message history",
     ],
-    role: "Frontend Developer",
+    role: "Full-stack Developer",
     duration: "2 months",
   },
 ];
