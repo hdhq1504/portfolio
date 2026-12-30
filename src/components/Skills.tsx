@@ -76,13 +76,12 @@ export default function Skills() {
     if (!list || !block || !word) return;
 
     const place = () => {
-      const {
-        offsetLeft: x,
-        offsetTop: y,
-        offsetWidth: w,
-        offsetHeight: h,
-      } = word;
-      block.style.transform = `translate(${x}px, ${y}px) scale(${w}, ${h})`;
+      const from = list.getBoundingClientRect();
+      const to = word.getBoundingClientRect();
+      block.style.transform = `translate(${to.left - from.left}px, ${to.top - from.top}px)`;
+      // Real sizes: a scaled-up pixel falls short on displays set to 125%.
+      block.style.width = `${to.width}px`;
+      block.style.height = `${to.height}px`;
     };
     place();
     const observer = new ResizeObserver(place);
@@ -179,7 +178,7 @@ export default function Skills() {
           style={{
             background: skillColors[allSkills[active]] ?? "var(--foreground)",
           }}
-          className="pointer-events-none absolute top-0 left-0 -z-10 m-0! size-px origin-top-left transition-[transform,background-color] duration-500 ease-out-expo"
+          className="pointer-events-none absolute top-0 left-0 -z-10 m-0! transition-[transform,width,height,background-color] duration-500 ease-out-expo"
         />
       </dl>
 
